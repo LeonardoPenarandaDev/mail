@@ -26,6 +26,11 @@
                     <div class="card-body">
 
                         <div>
+                            @if ($types->isEmpty())
+                                <div class="alert alert-warning">
+                                    Todavía no hay tipos de carta. <a href="{{ route('form_tipe') }}">Crea al menos uno</a> antes de registrar una carta.
+                                </div>
+                            @endif
                             <form class="needs-validation" novalidate action="{{ route('tambah_surat_masuk') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
 
@@ -33,7 +38,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="exampleInputEmail1">Número de carta entrante</label>
-                                            <input type="text" name="no_suratmasuk" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" required>
+                                            <input type="text" name="no_suratmasuk" value="{{ old('no_suratmasuk') }}" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             
                                         </div>
                                     </div>
@@ -41,7 +46,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="exampleInputEmail1">Título de la carta entrante</label>
-                                            <input type="text" name="judul_suratmasuk" class="form-control" id="exampleInputEmail1"
+                                            <input type="text" name="judul_suratmasuk" value="{{ old('judul_suratmasuk') }}" class="form-control" id="exampleInputEmail1"
                                         aria-describedby="emailHelp" required>
                                         </div>
                                     </div>
@@ -55,7 +60,7 @@
                                             <label for="exampleInputEmail1">Tipo de carta</label>
                                             <select class="form-control" name="tipe"required>
                                                 @foreach ($types as $data)
-                                                <option value="{{ $data['id'] }}">{{ $data['type'] }}</option>
+                                                <option value="{{ $data['id'] }}" @selected(old('tipe') == $data['id'])>{{ $data['type'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -64,7 +69,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="exampleInputEmail1">Origen de la carta</label>
-                                            <input type="text" name="asal_suratmasuk" class="form-control" id="exampleInputEmail1"
+                                            <input type="text" name="asal_suratmasuk" value="{{ old('asal_suratmasuk') }}" class="form-control" id="exampleInputEmail1"
                                         aria-describedby="emailHelp"required>
                                         </div>
                                     </div>
@@ -75,7 +80,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="exampleInputEmail1">Fecha de entrada</label>
-                                            <input type="date" name="tgl_suratmasuk" class="form-control" id="exampleInputEmail1"
+                                            <input type="date" name="tgl_suratmasuk" value="{{ old('tgl_suratmasuk') }}" class="form-control" id="exampleInputEmail1"
                                             aria-describedby="emailHelp" placeholder="dd-mm-aaaa" required>
                                         </div>
                                     </div>
@@ -83,7 +88,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="exampleInputEmail1">Asunto</label>
-                                            <input type="text" name="perihal_suratmasuk" class="form-control" id="exampleInputEmail1"
+                                            <input type="text" name="perihal_suratmasuk" value="{{ old('perihal_suratmasuk') }}" class="form-control" id="exampleInputEmail1"
                                         aria-describedby="emailHelp" required>
                                         </div>
                                     </div>
@@ -91,7 +96,7 @@
     
                                 <div class="form-group">
                                     <label form="exampleInputEmail1">Contenido de la carta</label>
-                                    <textarea class="form-control" rows="3" name="isi_suratmasuk" required></textarea>
+                                    <textarea class="form-control" rows="3" name="isi_suratmasuk" required>{{ old('isi_suratmasuk') }}</textarea>
                                 </div>
                                 
                                

@@ -40,11 +40,11 @@
                         <tbody>
                             @foreach ($cetaklaporandisposisi as $disposition)
                                 <tr>
-                                    <td>{{ App\Models\incomingmail::where('id', $disposition->id_sm)->value('no_sm') }}</td>
-                                    {{-- (App\Models\user::where('id', $outgoingmail->kepada)->value('name')) --}}
-                                    <td>{{ App\Models\incomingmail::where('id', $disposition->id_sm)->value('judul_sm') }}</td>
+                                    <td>{{ App\Models\Incomingmail::where('id', $disposition->id_sm)->value('no_sm') }}</td>
+                                    {{-- (App\Models\User::where('id', $outgoingmail->kepada)->value('name')) --}}
+                                    <td>{{ App\Models\Incomingmail::where('id', $disposition->id_sm)->value('judul_sm') }}</td>
                                     <td>{{ $disposition->created_at }}</td>
-                                    <td>{{ (App\Models\user::where('id', $disposition->kepada)->value('name')) }}
+                                    <td>{{ (App\Models\User::where('id', $disposition->kepada)->value('name')) }}
                                     <td>{{ $disposition->isi_disposisi }}</td>
                                     {{-- <td>{{ $incomingmail->asal_surat }}</td> --}}
                                     {{-- <td>{{ App\Models\User::where('id', $mail->mail_from)->value('name') }}</td> --}}

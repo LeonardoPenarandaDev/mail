@@ -47,12 +47,12 @@
                             {{-- @if ($data->mark == 'unread') style="font-weight:bold;" @endif --}}
                             @foreach ($inbox as $data)
                                 <tr >
-                                    <td style="">{{ App\Models\incomingmail::where('id', $data->id_sm)->value('no_sm') }}</td>
-                                    <td style="">{{ App\Models\incomingmail::where('id', $data->id_sm)->value('judul_sm') }}</td>
+                                    <td style="">{{ App\Models\Incomingmail::where('id', $data->id_sm)->value('no_sm') }}</td>
+                                    <td style="">{{ App\Models\Incomingmail::where('id', $data->id_sm)->value('judul_sm') }}</td>
                                     <td>{{ $data->created_at }}</td>
-                                    <td style="">{{ App\Models\incomingmail::where('id', $data->id_sm)->value('asal_surat') }}</td>
+                                    <td style="">{{ App\Models\Incomingmail::where('id', $data->id_sm)->value('asal_surat') }}</td>
                                     @if (Auth::user()->level == 'kepsek')
-                                    <td style="">{{ App\Models\user::where('id', $data->kepada)->value('name') }}</td>
+                                    <td style="">{{ App\Models\User::where('id', $data->kepada)->value('name') }}</td>
                                     @endif
 
                                     <td style="text-align: center">

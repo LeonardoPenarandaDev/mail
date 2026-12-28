@@ -26,7 +26,7 @@ class UserController extends Controller
     {
         $data['user'] = User::where('name','like','%'.$request->input('cari').'%')->get();
         $data['dis'] = false;
-        return view('dashboard.User',$data);
+        return view('dashboard.user',$data);
     }
     public function baca() 
     {

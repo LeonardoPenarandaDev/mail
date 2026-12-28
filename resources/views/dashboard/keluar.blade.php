@@ -61,7 +61,7 @@
                                 @endif
                                 
                                 >
-                                    <td>{{ App\Models\outgoingmail::where('id', $outgoingmail->id)->value('no_sk') }}
+                                    <td>{{ App\Models\Outgoingmail::where('id', $outgoingmail->id)->value('no_sk') }}
                                     </td>
                                     <td style="">{{ $outgoingmail->judul_sk }}</td>
                                     <td style="text-align: center;">{{ $outgoingmail->tgl_keluar }}</td>
@@ -77,12 +77,12 @@
                                             @endif
                                             
                                     </td>
-                                    @if (!App\Models\user::where('id', $outgoingmail->kepada)->value('name'))
+                                    @if (!App\Models\User::where('id', $outgoingmail->kepada)->value('name'))
                                         <td style="">{{ $outgoingmail->kepada_external }}</td>
                                     @endif
-                                    @if (App\Models\user::where('id', $outgoingmail->kepada)->value('name'))
+                                    @if (App\Models\User::where('id', $outgoingmail->kepada)->value('name'))
                                         <td style="">
-                                            {{ App\Models\user::where('id', $outgoingmail->kepada)->value('name') }}</td>
+                                            {{ App\Models\User::where('id', $outgoingmail->kepada)->value('name') }}</td>
                                     @endif
                             
 

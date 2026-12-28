@@ -41,18 +41,18 @@
                         <tbody>
                             @foreach ($cetaklaporankeluar as $outgoingmail)
                                 <tr>
-                                    <td>{{ App\Models\outgoingmail::where('id', $outgoingmail->id)->value('no_sk') }}</td>
+                                    <td>{{ App\Models\Outgoingmail::where('id', $outgoingmail->id)->value('no_sk') }}</td>
                                     <td style="">{{ $outgoingmail->judul_sk }}</td>
                                     <td style="">{{ $outgoingmail->tujuan_surat }}</td>
                                     <td>{{ $outgoingmail->tgl_keluar }}</td>
                                     <td>{{ ['disetujui' => 'Aprobada', 'ditolak' => 'Rechazada', 'belum' => 'Pendiente'][$outgoingmail->status] ?? $outgoingmail->status }}</td>
                                     
-                                        @if (!App\Models\user::where('id', $outgoingmail->kepada)->value('name'))
+                                        @if (!App\Models\User::where('id', $outgoingmail->kepada)->value('name'))
                                         <td style="">{{ $outgoingmail->kepada_external }}</td>
                                     @endif
-                                    @if (App\Models\user::where('id', $outgoingmail->kepada)->value('name'))
+                                    @if (App\Models\User::where('id', $outgoingmail->kepada)->value('name'))
                                         <td style="">
-                                            {{ App\Models\user::where('id', $outgoingmail->kepada)->value('name') }}</td>
+                                            {{ App\Models\User::where('id', $outgoingmail->kepada)->value('name') }}</td>
                                     @endif
                                     
                                    

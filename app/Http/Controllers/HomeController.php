@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
-use App\Models\IncomingMail;
-use App\Models\OutgoingMail;
+use App\Models\Incomingmail;
+use App\Models\Outgoingmail;
 use App\Models\Disposition;
 use Illuminate\Http\Request;
 

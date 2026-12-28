@@ -243,6 +243,17 @@
                     </div>
                 @endif
             @endforeach
+            {{-- El formulario de emails ya muestra sus propios errores --}}
+            @if ($errors->any() && ! request()->is('emails*'))
+                <div class="alert alert-danger m-3" role="alert">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>No se guardó. Revisa estos datos:
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $mensaje)
+                            <li>{{ $mensaje }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @yield('content')
         </div>
     </div>

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Type;
-use App\Models\OutgoingMail;
+use App\Models\Outgoingmail;
 use File;
 use Response;
 use Illuminate\Support\Carbon;
@@ -55,25 +55,39 @@ public function tambahViewExternal()
 
 
 
+    private function numeroRomano(int $number): string
+    {
+      $map = array( 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1);
+      $returnValue = '';
+      while ($number > 0) {
+          foreach ($map as $roman => $int) {
+              if($number >= $int) {
+                  $number -= $int;
+                  $returnValue .= $roman;
+                  break;
+              }
+          }
+      }
+      return $returnValue;
+    }
+
     public function tambah(Request $request)
     {
-      function numberToRomanRepresentation($number) {
-        $map = array( 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1);
-        $returnValue = '';
-        while ($number > 0) {
-            foreach ($map as $roman => $int) {
-                if($number >= $int) {
-                    $number -= $int;
-                    $returnValue .= $roman;
-                    break;
-                }
-            }
-        }
-        return $returnValue;
-      }
 
       $today = date('Y-m-d');
-      $roman=numberToRomanRepresentation(date('m'));
+      $roman = $this->numeroRomano((int) date('m'));
+      $request->validate([
+          'no_surat' => 'required|string|max:200',
+          'judul_suratkeluar' => 'required|string|max:255',
+          'tipe' => 'required|integer|exists:types,id',
+          'tujuan_suratkeluar' => 'required|string|max:255',
+          'tgl_keluar' => 'required|date',
+          'perihal_suratkeluar' => 'required|string|max:255',
+          'isi_keluar' => 'required|string|max:16000',
+          'kepada_keluar' => 'nullable|required_without:kepada_keluar_external|integer|exists:users,id',
+          'kepada_keluar_external' => 'nullable|required_without:kepada_keluar|string|max:255',
+          'file_sk' => ['required', ...Adjunto::REGLAS],
+      ]);
       $adjunto = Adjunto::guardar($request->file('file_sk'));
       Outgoingmail::create([
         'no_sk' => $request->no_surat. '/' . $roman.'/'.date('Y'),
@@ -118,7 +132,7 @@ public function tambahViewExternal()
   public function detail($id)
     {
       
-        $data['detail'] = Outgoingmail::where('id', $id)->first();
+        $data['detail'] = Outgoingmail::visiblesPara(Auth::user())->findOrFail($id);
 
             if (! Auth::user()->level == 'kepsek'  &&  Auth::user()->level == 'tatausaha' ){
               if ($data['detail']->mark == "unread") {
@@ -137,8 +151,7 @@ public function tambahViewExternal()
 
     public function open($id)
     {
-      $data['detail'] = Outgoingmail::where('file_sk', $id)->first();
-      return Response::make(file_get_contents('uploadfile/' . $data['detail']['file_sk']), 200, ['content-type'=>'application/pdf']);
+      return Adjunto::mostrar(Outgoingmail::visiblesPara(Auth::user())->where('file_sk', $id)->firstOrFail()->file_sk);
     }
 
     public function hapus($id)
@@ -153,9 +166,18 @@ public function tambahViewExternal()
     public function edit(Request $request, $id)
     {
       $today = date('Y-m-d');
-      if (!$request->get('file_sk') == null) {
-        
-      }
+      $request->validate([
+          'no_sk' => 'required|string|max:255',
+          'judul_sk' => 'required|string|max:255',
+          'id_type' => 'required|integer|exists:types,id',
+          'tujuan_surat' => 'required|string|max:255',
+          'tgl_keluar' => 'required|date',
+          'perihal_sk' => 'required|string|max:255',
+          'isi_sk' => 'required|string|max:16000',
+          'kepada' => 'nullable|integer|exists:users,id',
+          'kepada_external' => 'nullable|string|max:255',
+          'file_sk' => ['nullable', ...Adjunto::REGLAS],
+      ]);
       $outgoingmail = outgoingmail::find($id);
       if ($request->get('kepada')) {
         $outgoingmail->kepada = $request->get('kepada');
@@ -203,7 +225,7 @@ public function tambahViewExternal()
   public function cetaklaporankeluar($tglawal, $tglakhir){
     // dd(["Tanggal Awal : ".$tglawal, "Tanggal Akhir : ".$tglakhir]);
 
-    $cetaklaporankeluar = outgoingmail::whereBetween('tgl_keluar', [$tglawal, $tglakhir])->get();
+    $cetaklaporankeluar = Outgoingmail::visiblesPara(Auth::user())->whereBetween('tgl_keluar', [$tglawal, $tglakhir])->get();
     $tglawal= Carbon::parse($tglawal)->locale('es')->translatedFormat('d M Y');
     $tglakhir= Carbon::parse($tglakhir)->locale('es')->translatedFormat('d M Y');
     $pdf = Pdf::loadView('dashboard.laporankeluarcetak', compact('cetaklaporankeluar', 'tglawal', 'tglakhir'));

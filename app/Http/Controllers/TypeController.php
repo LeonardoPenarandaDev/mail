@@ -25,13 +25,13 @@ class TypeController extends Controller
     {   
         $data['tipe'] = Type::where('type','like','%',$request->input('cari').'%')->get();
         $data['dis'] = false;
-        return view('dashboard.tipe',$data);
+        return view('dashboard.type',$data);
     
     }
     public function baca()
     {
         $data['tipe'] = Type::all();
-        return view('dashboard.tipe',$data);
+        return view('dashboard.type',$data);
     }
     /**
      * Show the form for creating a new resource.
