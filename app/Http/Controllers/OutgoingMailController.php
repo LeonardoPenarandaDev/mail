@@ -55,26 +55,39 @@ public function tambahViewExternal()
 
 
 
+    private function numeroRomano(int $number): string
+    {
+      $map = array( 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1);
+      $returnValue = '';
+      while ($number > 0) {
+          foreach ($map as $roman => $int) {
+              if($number >= $int) {
+                  $number -= $int;
+                  $returnValue .= $roman;
+                  break;
+              }
+          }
+      }
+      return $returnValue;
+    }
+
     public function tambah(Request $request)
     {
-      function numberToRomanRepresentation($number) {
-        $map = array( 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1);
-        $returnValue = '';
-        while ($number > 0) {
-            foreach ($map as $roman => $int) {
-                if($number >= $int) {
-                    $number -= $int;
-                    $returnValue .= $roman;
-                    break;
-                }
-            }
-        }
-        return $returnValue;
-      }
 
       $today = date('Y-m-d');
-      $roman=numberToRomanRepresentation(date('m'));
-      $request->validate(['file_sk' => ['required', ...Adjunto::REGLAS]]);
+      $roman = $this->numeroRomano((int) date('m'));
+      $request->validate([
+          'no_surat' => 'required|string|max:200',
+          'judul_suratkeluar' => 'required|string|max:255',
+          'tipe' => 'required|integer|exists:types,id',
+          'tujuan_suratkeluar' => 'required|string|max:255',
+          'tgl_keluar' => 'required|date',
+          'perihal_suratkeluar' => 'required|string|max:255',
+          'isi_keluar' => 'required|string|max:16000',
+          'kepada_keluar' => 'nullable|required_without:kepada_keluar_external|integer|exists:users,id',
+          'kepada_keluar_external' => 'nullable|required_without:kepada_keluar|string|max:255',
+          'file_sk' => ['required', ...Adjunto::REGLAS],
+      ]);
       $adjunto = Adjunto::guardar($request->file('file_sk'));
       Outgoingmail::create([
         'no_sk' => $request->no_surat. '/' . $roman.'/'.date('Y'),
@@ -153,7 +166,18 @@ public function tambahViewExternal()
     public function edit(Request $request, $id)
     {
       $today = date('Y-m-d');
-      $request->validate(['file_sk' => ['nullable', ...Adjunto::REGLAS]]);
+      $request->validate([
+          'no_sk' => 'required|string|max:255',
+          'judul_sk' => 'required|string|max:255',
+          'id_type' => 'required|integer|exists:types,id',
+          'tujuan_surat' => 'required|string|max:255',
+          'tgl_keluar' => 'required|date',
+          'perihal_sk' => 'required|string|max:255',
+          'isi_sk' => 'required|string|max:16000',
+          'kepada' => 'nullable|integer|exists:users,id',
+          'kepada_external' => 'nullable|string|max:255',
+          'file_sk' => ['nullable', ...Adjunto::REGLAS],
+      ]);
       $outgoingmail = outgoingmail::find($id);
       if ($request->get('kepada')) {
         $outgoingmail->kepada = $request->get('kepada');

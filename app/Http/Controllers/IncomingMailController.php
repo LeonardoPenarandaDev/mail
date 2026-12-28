@@ -84,7 +84,16 @@ public function tambahView()
     {
         
     // $today = date('Y-m-d');
-      $request->validate(['file_sm' => ['required', ...Adjunto::REGLAS]]);
+      $request->validate([
+          'no_suratmasuk' => 'required|string|max:255',
+          'judul_suratmasuk' => 'required|string|max:255',
+          'tipe' => 'required|integer|exists:types,id',
+          'asal_suratmasuk' => 'required|string|max:255',
+          'tgl_suratmasuk' => 'required|date',
+          'perihal_suratmasuk' => 'required|string|max:255',
+          'isi_suratmasuk' => 'required|string|max:16000',
+          'file_sm' => ['required', ...Adjunto::REGLAS],
+      ]);
       $adjunto = Adjunto::guardar($request->file('file_sm'));
       Incomingmail::create([
         'no_sm' => $request->input('no_suratmasuk'),
@@ -127,7 +136,16 @@ public function tambahView()
     public function edit(Request $request, $id) 
     
     {
-        $request->validate(['file_sm' => ['nullable', ...Adjunto::REGLAS]]);
+        $request->validate([
+            'no_sm' => 'required|string|max:255',
+            'judul_sm' => 'required|string|max:255',
+            'id_type' => 'required|integer|exists:types,id',
+            'asal_surat' => 'required|string|max:255',
+            'tgl_masuk' => 'required|date',
+            'perihal_sm' => 'required|string|max:255',
+            'isi_sm' => 'required|string|max:16000',
+            'file_sm' => ['nullable', ...Adjunto::REGLAS],
+        ]);
         $incomingmail = incomingmail::find($id);
         $incomingmail->no_sm = $request->get('no_sm');
         $incomingmail->judul_sm = $request->get('judul_sm');

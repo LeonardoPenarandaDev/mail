@@ -145,4 +145,26 @@ class PermisosTest extends TestCase
             $this->get('/users-baca')->assertStatus($usuario->level === 'tatausaha' ? 200 : 403);
         }
     }
+
+    public function test_una_carta_incompleta_muestra_errores_y_no_se_guarda(): void
+    {
+        $this->actingAs($this->secretaria);
+        foreach (['/tambah-surat-masuk', '/tambah-surat-keluar', '/tambah-surat-keluar-external'] as $ruta) {
+            $this->from($ruta)->post($ruta, [])->assertRedirect($ruta)->assertSessionHasErrors('tipe');
+            $this->get($ruta)->assertOk()->assertSee('El campo tipo de carta es obligatorio.');
+        }
+
+        $datos = ['no_surat' => '7', 'judul_suratkeluar' => 'p', 'tipe' => $this->saliente->id_type, 'tujuan_suratkeluar' => 'p',
+            'tgl_keluar' => '2026-12-28', 'perihal_suratkeluar' => 'externa', 'isi_keluar' => 'p',
+            'kepada_keluar_external' => 'a@example.com',
+            'file_sk' => \Illuminate\Http\UploadedFile::fake()->createWithContent('p.pdf', "%PDF-1.4\n%%EOF\n")];
+        $this->post('/tambah-surat-keluar-external', $datos)->assertSessionHasNoErrors()->assertRedirect('/surat-keluar');
+        $this->assertTrue(Outgoingmail::where('perihal_sk', 'externa')->where('kepada_external', 'a@example.com')->exists());
+    }
+
+    public function test_sin_tipos_de_carta_se_avisa(): void
+    {
+        Type::query()->delete();
+        $this->actingAs($this->secretaria)->get('/tambah-surat-keluar-external')->assertOk()->assertSee('Todavía no hay tipos de carta');
+    }
 }
