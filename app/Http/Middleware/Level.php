@@ -9,13 +9,13 @@ use Symfony\Component\HttpFoundation\Response;
 class Level
 {
     /**
-     * Handle an incoming request.
+     * Permite el paso solo a los niveles indicados, por ejemplo: level:tatausaha,kepsek
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, $level): Response
+    public function handle(Request $request, Closure $next, string ...$levels): Response
     {
-        if ($request->user()->level == $level) {
+        if (in_array($request->user()->level, $levels, true)) {
             return $next($request);
         }else{
             return abort(403);

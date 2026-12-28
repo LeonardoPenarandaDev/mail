@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,4 +11,12 @@ class Incomingmail extends Model
     use HasFactory;
     protected $fillable = ['no_sm','judul_sm','id_type','asal_surat','tgl_masuk','perihal_sm','file_sm','isi_sm',
     'pengirim_sm','mark'];
+
+    /** Cartas que puede ver $user: todas, o solo las que recibió por una disposición. */
+    public function scopeVisiblesPara(Builder $query, User $user): void
+    {
+        if (! $user->veTodo()) {
+            $query->whereIn('id', Disposition::where('kepada', $user->id)->select('id_sm'));
+        }
+    }
 }

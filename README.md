@@ -82,8 +82,8 @@ surat-masuk-keluar-app/
 │   ├── migrations/             # Esquema de las tablas
 │   └── seeders/                # Seeders de la base de datos
 ├── public/
-│   ├── Adminlte/               # Recursos de la plantilla del panel
-│   └── uploadfile/             # Directorio de archivos incluido en el proyecto
+│   └── Adminlte/               # Recursos de la plantilla del panel
+├── storage/app/cartas/         # PDF de las cartas (privados, solo con sesión iniciada)
 ├── resources/views/            # Plantillas Blade
 ├── routes/web.php              # Rutas de la aplicación web
 ├── composer.json               # Dependencias de PHP

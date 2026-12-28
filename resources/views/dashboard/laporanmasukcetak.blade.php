@@ -39,7 +39,7 @@
                         <tbody>
                             @foreach ($cetaklaporanmasuk as $incomingmail)
                                 <tr>
-                                    <td>{{ App\Models\incomingmail::where('id', $incomingmail->id)->value('no_sm') }}</td>
+                                    <td>{{ App\Models\Incomingmail::where('id', $incomingmail->id)->value('no_sm') }}</td>
                                     <td style="">{{ $incomingmail->judul_sm }}</td>
                                     <td>{{ $incomingmail->tgl_masuk }}</td>
                                     <td>{{ $incomingmail->asal_surat }}</td>

@@ -23,45 +23,48 @@ Route::get('/home', function () {
 });
 
 
-Auth::routes();
+// Sin registro público: las cuentas las crea Secretaría desde Gestión de usuarios.
+Auth::routes(['register' => false]);
 
 Route::get('/dashboard', 'App\Http\Controllers\HomeController@index')->middleware('auth')->name('dashboard');
 
 
-Route::get('/surat-masuk', 'App\Http\Controllers\IncomingMailController@masuk')->name('surat_masuk')->middleware('auth');
-Route::get('/tambah-surat-masuk', 'App\Http\Controllers\IncomingMailController@tambahView')->name('tambah_surat_masuk_view')->middleware('auth');
-Route::post('/tambah-surat-masuk', 'App\Http\Controllers\IncomingMailController@tambah')->name('tambah_surat_masuk')->middleware('auth');
-Route::get('/detail-surat-masuk{id}', 'App\Http\Controllers\IncomingMailController@detail')->name('detail_masuk')->middleware('auth');
-Route::get('open_surat-masuk/{id}', 'App\Http\Controllers\IncomingMailController@open')->name('open_surat_masuk');
-Route::get('/surat-masuk-hapus/{id}', 'App\Http\Controllers\IncomingMailController@hapus')->name('hapus_surat_masuk')->middleware('auth');
-Route::put('/edit-masuk/{id}', 'App\Http\Controllers\IncomingMailController@edit')->name('edit_surat_masuk')->middleware('auth');
+// Permisos: Secretaría (tatausaha) crea, edita y borra cartas; Dirección (kepsek) las aprueba o rechaza y
+// gestiona las disposiciones. El resto solo ve lo dirigido a su cuenta (scope visiblesPara de los modelos).
+Route::get('/surat-masuk', 'App\Http\Controllers\IncomingMailController@masuk')->name('surat_masuk')->middleware(['auth', 'level:tatausaha,kepsek']);
+Route::get('/tambah-surat-masuk', 'App\Http\Controllers\IncomingMailController@tambahView')->name('tambah_surat_masuk_view')->middleware(['auth', 'level:tatausaha']);
+Route::post('/tambah-surat-masuk', 'App\Http\Controllers\IncomingMailController@tambah')->name('tambah_surat_masuk')->middleware(['auth', 'level:tatausaha']);
+Route::get('/detail-surat-masuk{id}', 'App\Http\Controllers\IncomingMailController@detail')->name('detail_masuk')->middleware(['auth', 'level:tatausaha,kepsek']);
+Route::get('open_surat-masuk/{id}', 'App\Http\Controllers\IncomingMailController@open')->name('open_surat_masuk')->middleware('auth');
+Route::get('/surat-masuk-hapus/{id}', 'App\Http\Controllers\IncomingMailController@hapus')->name('hapus_surat_masuk')->middleware(['auth', 'level:tatausaha']);
+Route::put('/edit-masuk/{id}', 'App\Http\Controllers\IncomingMailController@edit')->name('edit_surat_masuk')->middleware(['auth', 'level:tatausaha']);
 
 
 Route::get('/surat-keluar', 'App\Http\Controllers\OutgoingMailController@keluar')->name('surat_keluar')->middleware('auth');
 // Route::get('/create', 'App\Http\Controllers\OutgoingMailController@create')->name('form_sk')->middleware('auth');
-Route::get('/tambah-surat-keluar', 'App\Http\Controllers\OutgoingMailController@tambahView')->name('tambah_surat_keluar_view')->middleware('auth');
-Route::post('/tambah-surat-keluar', 'App\Http\Controllers\OutgoingMailController@tambah')->name('tambah_surat_keluar')->middleware('auth');
-Route::get('/konfirmasi-setuju/{id}', 'App\Http\Controllers\OutgoingMailController@konfirmasiSetuju')->name('konfirmasi_setuju')->middleware('auth');
+Route::get('/tambah-surat-keluar', 'App\Http\Controllers\OutgoingMailController@tambahView')->name('tambah_surat_keluar_view')->middleware(['auth', 'level:tatausaha']);
+Route::post('/tambah-surat-keluar', 'App\Http\Controllers\OutgoingMailController@tambah')->name('tambah_surat_keluar')->middleware(['auth', 'level:tatausaha']);
+Route::get('/konfirmasi-setuju/{id}', 'App\Http\Controllers\OutgoingMailController@konfirmasiSetuju')->name('konfirmasi_setuju')->middleware(['auth', 'level:kepsek']);
 // Route::post('/konfirmasi-setuju/{id}', 'App\Http\Controllers\OutgoingMailController@konfirmasiSetuju')->name('konfirmasi_setuju')->middleware('auth');
-Route::get('/konfirmasi-tolak', 'App\Http\Controllers\OutgoingMailController@konfirmasiTolak')->name('konfirmasi_tolak')->middleware('auth');
-Route::post('/konfirmasi-tolak', 'App\Http\Controllers\OutgoingMailController@konfirmasiTolak')->name('konfirmasi_tolak')->middleware('auth');
+Route::get('/konfirmasi-tolak', 'App\Http\Controllers\OutgoingMailController@konfirmasiTolak')->name('konfirmasi_tolak')->middleware(['auth', 'level:kepsek']);
+Route::post('/konfirmasi-tolak', 'App\Http\Controllers\OutgoingMailController@konfirmasiTolak')->name('konfirmasi_tolak')->middleware(['auth', 'level:kepsek']);
 Route::get('/detail-surat-keluar{id}', 'App\Http\Controllers\OutgoingMailController@detail')->name('detail_keluar')->middleware('auth');
-Route::get('/surat-keluar-hapus/{id}', 'App\Http\Controllers\OutgoingMailController@hapus')->name('hapus_surat_keluar')->middleware('auth');
-Route::get('open_surat-keluar/{id}', 'App\Http\Controllers\OutgoingMailController@open')->name('open_surat_keluar');
+Route::get('/surat-keluar-hapus/{id}', 'App\Http\Controllers\OutgoingMailController@hapus')->name('hapus_surat_keluar')->middleware(['auth', 'level:tatausaha']);
+Route::get('open_surat-keluar/{id}', 'App\Http\Controllers\OutgoingMailController@open')->name('open_surat_keluar')->middleware('auth');
 
-Route::get('/tambah-surat-keluar-external', 'App\Http\Controllers\OutgoingMailController@tambahViewExternal')->name('tambah_surat_keluar_view_external')->middleware('auth');
-Route::post('/tambah-surat-keluar-external', 'App\Http\Controllers\OutgoingMailController@tambah')->name('tambah_surat_keluar_external')->middleware('auth');
+Route::get('/tambah-surat-keluar-external', 'App\Http\Controllers\OutgoingMailController@tambahViewExternal')->name('tambah_surat_keluar_view_external')->middleware(['auth', 'level:tatausaha']);
+Route::post('/tambah-surat-keluar-external', 'App\Http\Controllers\OutgoingMailController@tambah')->name('tambah_surat_keluar_external')->middleware(['auth', 'level:tatausaha']);
 
-Route::put('/edit-keluar/{id}', 'App\Http\Controllers\OutgoingMailController@edit')->name('edit_surat_keluar')->middleware('auth');
+Route::put('/edit-keluar/{id}', 'App\Http\Controllers\OutgoingMailController@edit')->name('edit_surat_keluar')->middleware(['auth', 'level:tatausaha']);
 
 
 
 Route::get('/disposisi', 'App\Http\Controllers\DispositionController@disposisi')->name('disposisi')->middleware('auth');
-Route::post('/kirim', 'App\Http\Controllers\DispositionController@tambah')->name('tambah_disposisi')->middleware('auth');
+Route::post('/kirim', 'App\Http\Controllers\DispositionController@tambah')->name('tambah_disposisi')->middleware(['auth', 'level:kepsek']);
 Route::get('/detail-disposisi{id}', 'App\Http\Controllers\DispositionController@detail')->name('detail_disposisi')->middleware('auth');
-Route::get('/disposisi-hapus{id}', 'App\Http\Controllers\DispositionController@hapus')->name('hapus_disposisi')->middleware('auth');
+Route::get('/disposisi-hapus{id}', 'App\Http\Controllers\DispositionController@hapus')->name('hapus_disposisi')->middleware(['auth', 'level:kepsek']);
 
-Route::put('/edit-disposisi{id}', 'App\Http\Controllers\DispositionController@edit')->name('edit_disposisi')->middleware('auth');
+Route::put('/edit-disposisi{id}', 'App\Http\Controllers\DispositionController@edit')->name('edit_disposisi')->middleware(['auth', 'level:kepsek']);
 
 // tipe surat
 // Route::prefix('tipe')->group(function() {

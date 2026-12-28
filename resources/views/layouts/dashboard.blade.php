@@ -243,6 +243,13 @@
                     </div>
                 @endif
             @endforeach
+            @foreach (['file_sm', 'file_sk'] as $campo)
+                @error($campo)
+                    <div class="alert alert-danger m-3" role="alert">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>{{ $message }} No se guardaron los cambios.
+                    </div>
+                @enderror
+            @endforeach
             @yield('content')
         </div>
     </div>

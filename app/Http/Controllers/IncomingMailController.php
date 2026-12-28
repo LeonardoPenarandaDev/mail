@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Type;
-use App\Models\IncomingMail;
+use App\Models\Incomingmail;
 use File;
 use Response;
 use Illuminate\Support\Carbon;
@@ -65,7 +65,8 @@ class IncomingMailController extends Controller
     public function download($file_sm)
     {
         $download = Incomingmail::where('file_sm', $file_sm)->firstOrFail();
-        $pathToFile = public_path('uploadfile/' . $download->file_sm);
+        $pathToFile = Adjunto::ruta($download->file_sm);
+        abort_if($pathToFile === null, 404);
         return response()->download($pathToFile);
     }
 public function tambahView()
@@ -83,6 +84,7 @@ public function tambahView()
     {
         
     // $today = date('Y-m-d');
+      $request->validate(['file_sm' => ['required', ...Adjunto::REGLAS]]);
       $adjunto = Adjunto::guardar($request->file('file_sm'));
       Incomingmail::create([
         'no_sm' => $request->input('no_suratmasuk'),
@@ -103,8 +105,7 @@ public function tambahView()
   
   public function open($id)
   {
-    $data['detail'] = Incomingmail::where('file_sm', $id)->first();
-    return Response::make(file_get_contents('uploadfile/' . $data['detail']['file_sm']), 200, ['content-type'=>'application/pdf']);
+    return Adjunto::mostrar(Incomingmail::visiblesPara(Auth::user())->where('file_sm', $id)->firstOrFail()->file_sm);
   }
 
   public function hapus($id)
@@ -126,9 +127,7 @@ public function tambahView()
     public function edit(Request $request, $id) 
     
     {
-        if (!$request->get('file_sm') == null) {
-        
-        }
+        $request->validate(['file_sm' => ['nullable', ...Adjunto::REGLAS]]);
         $incomingmail = incomingmail::find($id);
         $incomingmail->no_sm = $request->get('no_sm');
         $incomingmail->judul_sm = $request->get('judul_sm');
@@ -163,7 +162,7 @@ public function tambahView()
     public function cetaklaporanmasuk($tglawal, $tglakhir){
         // dd(["Tanggal Awal : ".$tglawal, "Tanggal Akhir : ".$tglakhir]);
     
-        $cetaklaporanmasuk = Incomingmail::whereBetween('tgl_masuk', [$tglawal, $tglakhir])->get();
+        $cetaklaporanmasuk = Incomingmail::visiblesPara(Auth::user())->whereBetween('tgl_masuk', [$tglawal, $tglakhir])->get();
         $tglawal= Carbon::parse($tglawal)->locale('es')->translatedFormat('d M Y');
         $tglakhir= Carbon::parse($tglakhir)->locale('es')->translatedFormat('d M Y');
         $pdf = Pdf::loadView('dashboard.laporanmasukcetak', compact('cetaklaporanmasuk', 'tglawal', 'tglakhir'));

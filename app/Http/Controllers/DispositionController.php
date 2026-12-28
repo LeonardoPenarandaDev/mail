@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Type;
-use App\Models\IncomingMail;
+use App\Models\Incomingmail;
 use App\Models\Disposition;
 use File;
 use Response;
@@ -54,7 +54,7 @@ class DispositionController extends Controller
 public function detail($id)
     {
         
-        $data['detail_disposisi'] = Disposition::where('id', $id)->first();
+        $data['detail_disposisi'] = Disposition::visiblesPara(Auth::user())->findOrFail($id);
         
 
         // if ($data['detail_disposisi']->mark == "unread"){
@@ -102,7 +102,7 @@ public function detail($id)
         // dd(["Tanggal Awal : ".$tglawal, "Tanggal Akhir : ".$tglakhir]);
         
         $inbox = incomingmail::all();
-        $cetaklaporandisposisi = disposition::whereBetween('created_at', [$tglawal, $tglakhir])->get();
+        $cetaklaporandisposisi = Disposition::visiblesPara(Auth::user())->whereBetween('created_at', [$tglawal, $tglakhir])->get();
         $tglawal= Carbon::parse($tglawal)->locale('es')->translatedFormat('d M Y');
         $tglakhir= Carbon::parse($tglakhir)->locale('es')->translatedFormat('d M Y');
         $pdf = Pdf::loadView('dashboard.laporandisposisicetak', compact('cetaklaporandisposisi', 'tglawal', 'tglakhir', 'inbox'));

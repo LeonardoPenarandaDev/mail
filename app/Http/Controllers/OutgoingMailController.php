@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Type;
-use App\Models\OutgoingMail;
+use App\Models\Outgoingmail;
 use File;
 use Response;
 use Illuminate\Support\Carbon;
@@ -74,6 +74,7 @@ public function tambahViewExternal()
 
       $today = date('Y-m-d');
       $roman=numberToRomanRepresentation(date('m'));
+      $request->validate(['file_sk' => ['required', ...Adjunto::REGLAS]]);
       $adjunto = Adjunto::guardar($request->file('file_sk'));
       Outgoingmail::create([
         'no_sk' => $request->no_surat. '/' . $roman.'/'.date('Y'),
@@ -118,7 +119,7 @@ public function tambahViewExternal()
   public function detail($id)
     {
       
-        $data['detail'] = Outgoingmail::where('id', $id)->first();
+        $data['detail'] = Outgoingmail::visiblesPara(Auth::user())->findOrFail($id);
 
             if (! Auth::user()->level == 'kepsek'  &&  Auth::user()->level == 'tatausaha' ){
               if ($data['detail']->mark == "unread") {
@@ -137,8 +138,7 @@ public function tambahViewExternal()
 
     public function open($id)
     {
-      $data['detail'] = Outgoingmail::where('file_sk', $id)->first();
-      return Response::make(file_get_contents('uploadfile/' . $data['detail']['file_sk']), 200, ['content-type'=>'application/pdf']);
+      return Adjunto::mostrar(Outgoingmail::visiblesPara(Auth::user())->where('file_sk', $id)->firstOrFail()->file_sk);
     }
 
     public function hapus($id)
@@ -153,9 +153,7 @@ public function tambahViewExternal()
     public function edit(Request $request, $id)
     {
       $today = date('Y-m-d');
-      if (!$request->get('file_sk') == null) {
-        
-      }
+      $request->validate(['file_sk' => ['nullable', ...Adjunto::REGLAS]]);
       $outgoingmail = outgoingmail::find($id);
       if ($request->get('kepada')) {
         $outgoingmail->kepada = $request->get('kepada');
@@ -203,7 +201,7 @@ public function tambahViewExternal()
   public function cetaklaporankeluar($tglawal, $tglakhir){
     // dd(["Tanggal Awal : ".$tglawal, "Tanggal Akhir : ".$tglakhir]);
 
-    $cetaklaporankeluar = outgoingmail::whereBetween('tgl_keluar', [$tglawal, $tglakhir])->get();
+    $cetaklaporankeluar = Outgoingmail::visiblesPara(Auth::user())->whereBetween('tgl_keluar', [$tglawal, $tglakhir])->get();
     $tglawal= Carbon::parse($tglawal)->locale('es')->translatedFormat('d M Y');
     $tglakhir= Carbon::parse($tglakhir)->locale('es')->translatedFormat('d M Y');
     $pdf = Pdf::loadView('dashboard.laporankeluarcetak', compact('cetaklaporankeluar', 'tglawal', 'tglakhir'));

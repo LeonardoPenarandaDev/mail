@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\CorreoPanel;
+use App\Support\Adjunto;
 use App\Models\Email;
 use App\Models\Outgoingmail;
 use Illuminate\Http\Request;
@@ -86,8 +87,8 @@ class EmailController extends Controller
 
         $carta = $request->filled('carta') ? Outgoingmail::find($request->input('carta')) : null;
         if ($carta && $request->boolean('adjuntar_carta')) {
-            $pdf = public_path('uploadfile/' . basename($carta->file_sk));
-            if (is_file($pdf)) {
+            $pdf = Adjunto::ruta($carta->file_sk);
+            if ($pdf !== null) {
                 $adjuntos[] = $this->copiarAdjunto($pdf, $carta->file_sk);
             }
         }

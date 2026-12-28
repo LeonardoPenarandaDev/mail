@@ -27,11 +27,11 @@
 
                                     <td style="width: 30%">Para</td>
                                     <td>
-                                    @if (!App\Models\user::where('id', $detail->kepada)->value('name'))
+                                    @if (!App\Models\User::where('id', $detail->kepada)->value('name'))
                                         {{ $detail->kepada_external }}
                                     @endif
-                                    @if (App\Models\user::where('id', $detail->kepada)->value('name'))
-                                            {{ App\Models\user::where('id', $detail->kepada)->value('name') }}
+                                    @if (App\Models\User::where('id', $detail->kepada)->value('name'))
+                                            {{ App\Models\User::where('id', $detail->kepada)->value('name') }}
                                     @endif
                                     </td>
 

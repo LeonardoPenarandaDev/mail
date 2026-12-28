@@ -57,6 +57,12 @@ class User extends Authenticatable
         'guru' => 'Docente',
     ];
 
+    /** Secretaría y Dirección ven toda la correspondencia; el resto, solo la dirigida a su cuenta. */
+    public function veTodo(): bool
+    {
+        return in_array($this->level, ['tatausaha', 'kepsek'], true);
+    }
+
     /**
      * Nombre del nivel en español ($user->nivel_nombre).
      */

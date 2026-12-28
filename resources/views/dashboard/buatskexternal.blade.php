@@ -108,7 +108,7 @@
                                 <div class="mb-3">
                                     <label for="exampleInputEmail1" class="form-label">Archivo adjunto</label>
                                     <input type="file" name="file_sk" class="form-control" id="exampleInputEmail1"
-                                        aria-describedby="emailHelp" required>
+                                        aria-describedby="emailHelp" accept="application/pdf" required>
                                 </div>
 
 
